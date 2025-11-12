@@ -1,0 +1,45 @@
+{
+	"name": "zebra-rpc",
+	"version": "1.0.0",
+	"description": "",
+	"types": "./dist/types/index.d.ts",
+	"main": "./dist/cjs/index.js",
+	"module": "./dist/esm/index.js",
+	"files": [
+		"dist"
+	],
+	"scripts": {
+		"build": "rimraf dist && pnpm build:types && pnpm build:esm",
+		"dev": "rimraf dist && tsc -w -p tsconfig.esm.json",
+		"build:esm": "tsc -p tsconfig.esm.json",
+		"build:types": "tsc -p tsconfig.esm.json --emitDeclarationOnly --outDir dist/types",
+		"prepublishOnly": "pnpm build",
+		"test": "vitest run --silent=passed-only",
+		"utest": "pnpm build && vitest run --project unit --silent=passed-only",
+		"test:watch": "vitest",
+		"itest": "pnpm build && vitest run --project integration --silent=passed-only",
+		"itest:watch": "concurrently -n BUILD,TEST -c auto \"tsc -w -p tsconfig.esm.json\" \"vitest --watch tests/**/*.int.test.ts\""
+	},
+	"exports": {
+		".": {
+			"types": "./dist/types/index.d.ts",
+			"react-native": "./dist/esm/index.js",
+			"import": "./dist/esm/index.js",
+			"require": "./dist/cjs/index.js"
+		}
+	},
+	"keywords": [],
+	"author": "",
+	"license": "ISC",
+	"packageManager": "pnpm@10.21.0+sha512.da3337267e400fdd3d479a6c68079ac6db01d8ca4f67572083e722775a796788a7a9956613749e000fac20d424b594f7a791a5f4e2e13581c5ef947f26968a40",
+	"devDependencies": {
+		"@biomejs/biome": "2.3.5",
+		"@types/node": "^24.10.1",
+		"rimraf": "^6.1.0",
+		"typescript": "^5.9.3",
+		"vitest": "^4.0.8"
+	},
+	"dependencies": {
+		"zod": "^4.1.12"
+	}
+}

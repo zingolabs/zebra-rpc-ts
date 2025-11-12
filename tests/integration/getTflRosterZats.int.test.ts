@@ -1,0 +1,40 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { ZebraClient } from "../../src";
+import { basic_auth } from "../helpers/auth";
+
+const ZURL = process.env.ZEBRA_URL ?? "http://127.0.0.1:8232";
+const ZUSER = process.env.ZEBRA_USER ?? "";
+const ZPASS = process.env.ZEBRA_PASS ?? "";
+
+let client: ZebraClient;
+
+beforeAll(() => {
+	const headers: Record<string, string> = {};
+	if (ZUSER || ZPASS) headers.Authorization = basic_auth(ZUSER, ZPASS);
+	client = new ZebraClient(ZURL, { headers, timeoutMs: 10_000 });
+});
+
+describe("ZebraClient (integration) - getTflRosterZats", () => {
+	it("returns an array of { id, stakeZats } or null", async () => {
+		const roster = await client.getTflRosterZats();
+
+		// If null, TFL service is not available
+		if (roster === null) {
+			throw new Error(
+				"getTflRosterZats returned null unexpectedly. Is TFL activated?",
+			);
+		}
+
+		expect(Array.isArray(roster)).toBe(true);
+
+		// If there are entries, sanity-check the first one
+		if (roster.length > 0) {
+			const { id, stakeZats } = roster[0];
+			expect(typeof id).toBe("string");
+			expect(/^0x[0-9a-f]{64}$/.test(id)).toBe(true); // normalized 32-byte hex
+			expect(typeof stakeZats).toBe("bigint");
+			// Non-negative
+			expect(stakeZats >= 0n).toBe(true);
+		}
+	});
+});
